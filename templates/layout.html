@@ -37,35 +37,34 @@
         <!-- Sidebar -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 transform -translate-x-full md:translate-x-0 md:relative md:flex transition-transform duration-300 ease-in-out glass m-4 mr-0 rounded-3xl flex-col shrink-0">
             <div class="p-8 text-center border-b border-slate-200 dark:border-slate-800">
-                <div class="text-4xl mb-2">🏫</div>
                 <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">EXCEL ACADÉMIE</h1>
                 <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1 font-bold">{{ t('system_status') }}</p>
             </div>
             
             <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
                 <a href="/dashboard" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/dashboard' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">🏠</span> {{ t('dashboard') }}
+                    {{ t('dashboard') }}
                 </a>
                 <a href="/students" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/students' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">👨‍🎓</span> {{ t('students') }}
+                    {{ t('students') }}
                 </a>
                 <a href="/teachers" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/teachers' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">👩‍🏫</span> {{ t('teachers') }}
+                    {{ t('teachers') }}
                 </a>
                 <a href="#" class="flex items-center px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 rounded-2xl transition-all duration-200 group">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">🏫</span> {{ t('classes') }}
+                    {{ t('classes') }}
                 </a>
                 <a href="#" class="flex items-center px-4 py-3 text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 rounded-2xl transition-all duration-200 group">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">📚</span> {{ t('courses') }}
+                    {{ t('courses') }}
                 </a>
                 <a href="/grades" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/grades' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">📝</span> {{ t('grades') }}
+                    {{ t('grades') }}
                 </a>
                 <a href="/attendance" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/attendance' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">📅</span> {{ t('attendance') }}
+                    {{ t('attendance') }}
                 </a>
                 <a href="/finance" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/finance' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
-                    <span class="mr-3 text-xl group-hover:scale-110 transition-transform">💰</span> {{ t('finance') }}
+                    {{ t('finance') }}
                 </a>
                 <a href="/reports" class="flex items-center px-4 py-3 rounded-2xl transition-all duration-200 group {% if request.path == '/reports' %}sidebar-item-active{% else %}text-slate-500 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600{% endif %}">
                     <span class="mr-3 text-xl group-hover:scale-110 transition-transform">📊</span> Rapports

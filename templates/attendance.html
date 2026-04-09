@@ -89,14 +89,13 @@
         
         <div class="flex justify-end">
             <button type="submit" class="px-12 py-5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl shadow-xl shadow-blue-500/30 transform hover:scale-[1.02] transition-all uppercase tracking-widest">
-                🚀 {{ t('save_attendance') }}
+                {{ t('save_attendance') }}
             </button>
         </div>
     </form>
     {% else %}
     <div class="glass p-20 rounded-[2.5rem] text-center">
-        <div class="text-6xl mb-6">📅</div>
-        <p class="text-slate-500 dark:text-slate-400 text-lg font-medium">Veuillez sélectionner une classe pour faire l'appel.</p>
+        <p class="text-slate-500 dark:text-slate-400 text-lg font-medium lowercase tracking-widest">Veuillez sélectionner une classe pour faire l'appel.</p>
     </div>
     {% endif %}
 </div>
