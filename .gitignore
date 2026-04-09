@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Base de données (ne pas envoyer vos données privées sur GitHub)
+*.db
+ecole.db
+
+# Documents générés
+documents/
+*.pdf
+*.xlsx
+
+# Environnement
+.env
+.ipynb_checkpoints
+.vscode/

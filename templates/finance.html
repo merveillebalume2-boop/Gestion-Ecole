@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ t('finance') }} - Gestion Scolaire{% endblock %}
+
+{% block content %}
+<div class="space-y-8 animate-fade">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">{{ t('finance') }}</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">Gestion des encaissements et frais de scolarité</p>
+        </div>
+        <button onclick="toggleModal('addPaymentModal')" class="bg-purple-600 hover:bg-purple-500 text-white px-8 py-4 rounded-2xl flex items-center shadow-lg shadow-purple-500/20 font-bold transform hover:scale-[1.02] transition-all">
+            <span class="mr-2 text-xl">💳</span> {{ t('new_payment') }}
+        </button>
+    </div>
+
+    <!-- Revenue Summary Card -->
+    <div class="glass p-8 rounded-[2.5rem] bg-gradient-to-br from-purple-600 to-indigo-700 text-white border-none relative overflow-hidden">
+        <div class="absolute -right-20 -bottom-20 text-[20rem] opacity-10 rotate-12 select-none">💰</div>
+        <div class="relative z-10">
+            <p class="text-xs font-bold uppercase tracking-widest opacity-80 mb-2">{{ t('revenue') }} Total (CDF)</p>
+            <p class="text-5xl font-black">{{ "{:,.0f}".format(total_revenue) }}</p>
+            <div class="mt-6 flex gap-4">
+                <div class="bg-white/10 px-4 py-2 rounded-xl backdrop-blur-md border border-white/20">
+                    <p class="text-[10px] opacity-70 font-bold">Encaissements</p>
+                    <p class="font-bold">{{ paiements|length }}</p>
+                </div>
+                <div class="bg-white/10 px-4 py-2 rounded-xl backdrop-blur-md border border-white/20">
+                    <p class="text-[10px] opacity-70 font-bold">Année Scolaire</p>
+                    <p class="font-bold">2026-2027</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="glass p-6 rounded-3xl">
+        <form method="GET" class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <input type="text" name="search" value="{{ search }}" placeholder="{{ t('search') }} (Élève, Reçu...)"
+                   class="w-full pl-12 pr-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+        </form>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="glass overflow-hidden rounded-[2.5rem] border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-100/50 dark:bg-slate-800/50">
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('receipt') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('students') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('fee_type') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('amount') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('payment_date') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for p in paiements %}
+                    <tr class="hover:bg-purple-50/30 dark:hover:bg-purple-900/10 transition-colors group">
+                        <td class="px-8 py-5">
+                            <span class="font-bold text-purple-600 dark:text-purple-400 font-mono tracking-tighter">{{ p.recu_numero }}</span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <p class="font-bold text-slate-800 dark:text-white">{{ p.eleve_nom }}</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">{{ p.classe_nom }}</p>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-bold text-slate-500">
+                                {{ p.type_frais }}
+                            </span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <p class="font-bold text-slate-800 dark:text-white">{{ "{:,.0f}".format(p.montant) }} CDF</p>
+                            <p class="text-[10px] text-slate-400 italic capitalize">{{ p.mode_paiement }}</p>
+                        </td>
+                        <td class="px-8 py-5 text-sm text-slate-500">
+                            {{ p.date_paiement }}
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            <button class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-purple-600 hover:text-white rounded-xl transition-all shadow-sm">📄</button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-8 py-20 text-center text-slate-400 font-medium">
+                            <div class="text-5xl mb-4">💳</div>
+                            Aucun paiement enregistré
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Payment Modal -->
+<div id="addPaymentModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass w-full max-w-xl rounded-[2.5rem] overflow-hidden animate-fade shadow-2xl">
+        <div class="p-8 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900">
+            <h2 class="text-2xl font-bold dark:text-white uppercase tracking-tight">{{ t('new_payment') }}</h2>
+            <button onclick="toggleModal('addPaymentModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-2xl">✕</button>
+        </div>
+        <form action="/finance/add" method="POST" class="p-8 space-y-6 bg-slate-50/50 dark:bg-slate-950/30">
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('students') }} *</label>
+                <select name="eleve_id" required class="w-full px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+                    {% for e in eleves %}
+                    <option value="{{ e.id }}">{{ e.nom }} {{ e.prenom }} ({{ e.classe_nom }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('amount') }} (CDF) *</label>
+                    <input type="number" name="amount" step="0.01" required class="w-full px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('fee_type') }} *</label>
+                    <select name="fee_type" required class="w-full px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+                        <option value="Minerval">Minerval</option>
+                        <option value="Inscription">Inscription</option>
+                        <option value="Frais Techniques">Frais Techniques</option>
+                        <option value="Uniforme">Uniforme</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Mode *</label>
+                    <select name="mode" class="w-full px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+                        <option value="Especes">Espèces</option>
+                        <option value="Banque">Banque</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Référence</label>
+                    <input type="text" name="reference" class="w-full px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-purple-500 transition-all dark:text-white">
+                </div>
+            </div>
+            <div class="flex justify-end gap-4 mt-4">
+                <button type="button" onclick="toggleModal('addPaymentModal')" class="px-8 py-3 rounded-2xl font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    {{ t('cancel') }}
+                </button>
+                <button type="submit" class="px-12 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-2xl font-bold shadow-lg shadow-purple-500/20 transition-all uppercase tracking-widest">
+                    {{ t('save') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.toggle('hidden');
+        modal.classList.toggle('flex');
+    }
+</script>
+{% endblock %}

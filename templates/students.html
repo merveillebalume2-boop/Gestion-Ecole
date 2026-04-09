@@ -1,0 +1,142 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ t('students') }} - Gestion Scolaire{% endblock %}
+
+{% block content %}
+<div class="space-y-8 animate-fade">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">{{ t('students') }}</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">{{ t('total_students') }}: <span class="text-blue-600 font-bold">{{ eleves|length }}</span></p>
+        </div>
+        <button onclick="toggleModal('addStudentModal')" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-2xl flex items-center shadow-lg shadow-blue-500/20 font-bold transform hover:scale-[1.02] transition-all">
+            <span class="mr-2 text-xl">➕</span> {{ t('add') }}
+        </button>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="glass p-6 rounded-3xl flex flex-col md:flex-row gap-4">
+        <form method="GET" class="flex-1 flex flex-col md:flex-row gap-4">
+            <div class="flex-1 relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                <input type="text" name="search" value="{{ search }}" placeholder="{{ t('search') }}"
+                       class="w-full pl-12 pr-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+            </div>
+            <select name="classe_id" onchange="this.form.submit()"
+                    class="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-medium">
+                <option value="">{{ t('all_classes') }}</option>
+                {% for c in classes %}
+                <option value="{{ c.id }}" {% if current_classe|string == c.id|string %}selected{% endif %}>{{ c.nom }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Students Table -->
+    <div class="glass overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-100/50 dark:bg-slate-800/50">
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('matricule') }}</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('last_name') }}</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('first_name') }}</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('class') }}</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('phone') }}</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest text-right">{{ t('actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for e in eleves %}
+                    <tr class="hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-colors">
+                        <td class="px-6 py-4 font-bold text-blue-600 dark:text-blue-400 text-sm">{{ e.matricule }}</td>
+                        <td class="px-6 py-4 font-semibold text-slate-800 dark:text-white">{{ e.nom }}</td>
+                        <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ e.prenom }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-xs font-bold text-slate-500 dark:text-slate-400">
+                                {{ e.classe_nom }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-500">{{ e.telephone or '-' }}</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex justify-end gap-2">
+                                <button class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-slate-500 hover:text-amber-600 rounded-xl transition-all">✏️</button>
+                                <a href="/students/delete/{{ e.id }}" onclick="return confirm('Confirmer ?')" 
+                                   class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-900/30 text-slate-500 hover:text-red-600 rounded-xl transition-all">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-20 text-center text-slate-400 font-medium">
+                            <div class="text-5xl mb-4">📂</div>
+                            Aucun élève trouvé
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div id="addStudentModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass w-full max-w-2xl rounded-[2.5rem] overflow-hidden animate-fade shadow-2xl">
+        <div class="p-8 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900">
+            <h2 class="text-2xl font-bold dark:text-white">{{ t('new_student') }}</h2>
+            <button onclick="toggleModal('addStudentModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-2xl">✕</button>
+        </div>
+        <form action="/students/add" method="POST" class="p-8 bg-slate-50/50 dark:bg-slate-950/30 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('last_name') }} *</label>
+                <input type="text" name="nom" required class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('first_name') }} *</label>
+                <input type="text" name="prenom" required class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('class') }} *</label>
+                <select name="classe_id" required class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+                    {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('gender') }}</label>
+                <select name="sexe" class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+                    <option value="M">Masculin</option>
+                    <option value="F">Féminin</option>
+                </select>
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('birth_date') }}</label>
+                <input type="date" name="date_naissance" class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+            </div>
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">{{ t('phone') }}</label>
+                <input type="text" name="telephone" class="w-full px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 transition-all dark:text-white">
+            </div>
+            <div class="md:col-span-2 flex justify-end gap-4 mt-4">
+                <button type="button" onclick="toggleModal('addStudentModal')" class="px-8 py-3 rounded-2xl font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                    {{ t('cancel') }}
+                </button>
+                <button type="submit" class="px-10 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold shadow-lg shadow-blue-500/20 transition-all">
+                    {{ t('save') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.toggle('hidden');
+        modal.classList.toggle('flex');
+    }
+</script>
+{% endblock %}

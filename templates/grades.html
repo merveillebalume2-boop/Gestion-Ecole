@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ t('grades') }} - Gestion Scolaire{% endblock %}
+
+{% block content %}
+<div class="space-y-8 animate-fade">
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">{{ t('grades') }}</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">Saisie et consultation des notes</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass p-8 rounded-[2.5rem]">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest pl-1">{{ t('class') }}</label>
+                <select name="classe_id" onchange="this.form.submit()" 
+                        class="w-full px-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-semibold">
+                    <option value="">-- Sélectionner --</option>
+                    {% for c in classes %}
+                    <option value="{{ c.id }}" {% if current_classe|string == c.id|string %}selected{% endif %}>{{ c.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest pl-1">{{ t('courses') }}</label>
+                <select name="matiere_id" onchange="this.form.submit()" {% if not matieres %}disabled{% endif %}
+                        class="w-full px-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-semibold disabled:opacity-50">
+                    <option value="">-- Sélectionner --</option>
+                    {% for m in matieres %}
+                    <option value="{{ m.id }}" {% if current_matiere|string == m.id|string %}selected{% endif %}>{{ m.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest pl-1">Trimestre</label>
+                <select name="trimestre" onchange="this.form.submit()"
+                        class="w-full px-6 py-3 bg-slate-100 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-semibold">
+                    <option value="1" {% if current_trimestre|string == '1' %}selected{% endif %}>Trimestre 1</option>
+                    <option value="2" {% if current_trimestre|string == '2' %}selected{% endif %}>Trimestre 2</option>
+                    <option value="3" {% if current_trimestre|string == '3' %}selected{% endif %}>Trimestre 3</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Grades Table -->
+    {% if eleves_notes %}
+    <div class="glass overflow-hidden rounded-[2.5rem] border border-slate-200 dark:border-slate-800">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-100/50 dark:bg-slate-800/50">
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('last_name') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">{{ t('first_name') }}</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest text-center">Note / 20</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest">DateSaisie</th>
+                        <th class="px-8 py-5 text-xs font-bold text-slate-500 uppercase tracking-widest text-right">{{ t('actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for n in eleves_notes %}
+                    <tr class="hover:bg-blue-50/50 dark:hover:bg-blue-900/10 transition-colors">
+                        <td class="px-8 py-5 font-bold text-slate-800 dark:text-white">{{ n.nom }}</td>
+                        <td class="px-8 py-5 text-slate-600 dark:text-slate-300">{{ n.prenom }}</td>
+                        <td class="px-8 py-5 text-center">
+                            <span class="inline-block px-4 py-2 rounded-xl text-lg font-bold shadow-inner 
+                                {% if n.note|default(0) >= 10 %}bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400{% else %}bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400{% endif %}">
+                                {{ n.note or '-' }}
+                            </span>
+                        </td>
+                        <td class="px-8 py-5 text-sm text-slate-400 italic">
+                            {{ n.date_saisie[:10] if n.date_saisie else '-' }}
+                        </td>
+                        <td class="px-8 py-5 text-right">
+                            <button class="px-6 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/20">
+                                Saisir / Modifier
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass p-20 rounded-[2.5rem] text-center">
+        <div class="text-6xl mb-6">📝</div>
+        <p class="text-slate-500 dark:text-slate-400 text-lg font-medium">Veuillez sélectionner une classe et une matière pour gérer les notes.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

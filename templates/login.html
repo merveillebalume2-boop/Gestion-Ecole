@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ t('login') }} - Gestion Scolaire{% endblock %}
+
+{% block content %}
+<div class="h-full flex items-center justify-center p-4">
+    <div class="w-full max-w-md animate-fade">
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-extrabold text-slate-800 dark:text-white mb-2">{{ t('welcome') }}</h2>
+            <p class="text-slate-500 dark:text-slate-400 capitalize">{{ t('login') }}</p>
+        </div>
+
+        <div class="glass p-8 md:p-10 rounded-[2.5rem] shadow-2xl">
+            <form action="/login" method="POST" class="space-y-6">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm font-medium animate-fade">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 mb-2 px-1 uppercase tracking-widest">{{ t('username') }}</label>
+                    <input type="text" name="username" required 
+                           class="w-full px-6 py-4 bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                           placeholder="admin">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 mb-2 px-1 uppercase tracking-widest">{{ t('password') }}</label>
+                    <input type="password" name="password" required 
+                           class="w-full px-6 py-4 bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                           placeholder="••••••••">
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" 
+                            class="w-full py-4 px-6 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 uppercase tracking-widest">
+                        {{ t('login') }}
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-8 text-center flex flex-col gap-4">
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">{{ t('demo_account') }} : admin / admin123</p>
+                
+                <!-- Language switcher in login -->
+                <div class="flex justify-center gap-4">
+                    <a href="/set_lang/fr" class="text-xs font-bold {% if current_lang == 'fr' %}text-blue-600{% else %}text-slate-400 hover:text-slate-600{% endif %}">FR</a>
+                    <a href="/set_lang/en" class="text-xs font-bold {% if current_lang == 'en' %}text-blue-600{% else %}text-slate-400 hover:text-slate-600{% endif %}">EN</a>
+                    <a href="/set_lang/sw" class="text-xs font-bold {% if current_lang == 'sw' %}text-blue-600{% else %}text-slate-400 hover:text-slate-600{% endif %}">SW</a>
+                    <button onclick="toggleTheme()" class="text-xs font-bold text-slate-400 px-2 border-l border-slate-200 dark:border-slate-800">🌓</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
